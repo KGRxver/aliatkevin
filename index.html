@@ -1,0 +1,1299 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kevin Aliat — Portafolio y Videos</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    :root {
+      --accent: #4f46e5;
+      --accent-hover: #6366f1;
+      --accent-soft: rgba(79, 70, 229, 0.15);
+      --accent-border: rgba(99, 102, 241, 0.35);
+      --accent-text: #a5b4fc;
+    }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    .drop-active {
+      border-color: var(--accent) !important;
+      background-color: var(--accent-soft) !important;
+    }
+    .accent-bg { background-color: var(--accent); }
+    .accent-bg:hover { background-color: var(--accent-hover); }
+    .accent-soft-bg { background-color: var(--accent-soft); }
+    .accent-text { color: var(--accent-text); }
+    .accent-border { border-color: var(--accent-border); }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen antialiased selection:bg-indigo-500/30 selection:text-indigo-200">
+  <!-- Top Action Bar -->
+  <header class="sticky top-0 z-30 border-b border-slate-800/80 bg-slate-950/90 backdrop-blur-md">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div id="avatarContainer" class="w-9 h-9 rounded-xl accent-bg flex items-center justify-center font-bold text-sm text-white shrink-0 shadow-lg overflow-hidden">
+          <span id="avatarBadge">KA</span>
+          <img id="avatarImg" src="" alt="Foto de perfil" class="hidden w-full h-full object-cover" />
+        </div>
+        <div class="min-w-0">
+          <p id="navName" class="font-semibold text-sm sm:text-base truncate text-white">Kevin Aliat González Rodríguez</p>
+          <p class="text-xs text-slate-400 truncate hidden sm:block">Página personal &amp; videos</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button id="toggleEditBtn" type="button" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-lg text-xs sm:text-sm font-medium border border-slate-700 bg-slate-900 hover:bg-slate-800 text-slate-200 transition cursor-pointer">
+          <i data-lucide="pencil" class="w-4 h-4"></i>
+          <span id="toggleEditLabel">Editar</span>
+        </button>
+
+        <button id="saveBrowserBtn" type="button" title="Guardar cambios en este navegador" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-lg text-xs sm:text-sm font-medium border border-sky-500/40 bg-sky-500/10 hover:bg-sky-500/20 text-sky-300 transition cursor-pointer">
+          <i data-lucide="save" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">Guardar</span>
+        </button>
+
+        <button id="copyLinkBtn" type="button" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-lg text-xs sm:text-sm font-medium accent-bg text-white transition shadow-lg cursor-pointer">
+          <i data-lucide="link" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">Copiar enlace</span>
+        </button>
+
+        <button id="exportHtmlBtn" type="button" title="Descargar archivo index.html con tus cambios para GitHub" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-lg text-xs sm:text-sm font-medium border border-emerald-500/40 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 transition cursor-pointer">
+          <i data-lucide="download" class="w-4 h-4"></i>
+          <span class="hidden md:inline">Descargar HTML</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Edit Mode Banner & Quick Add Toolbar -->
+  <div id="editBanner" class="hidden accent-soft-bg border-b accent-border">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex flex-col gap-3">
+      <div class="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm text-slate-200">
+        <div class="flex items-center gap-2">
+          <i data-lucide="sparkles" class="w-4 h-4 accent-text shrink-0"></i>
+          <span><strong>Modo edición activo:</strong> edita tu perfil, agrega links, imágenes o nuevos apartados.</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="resetBtn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-900/80 hover:bg-slate-800 text-rose-300 border border-rose-500/30 transition cursor-pointer">
+            Restaurar original
+          </button>
+          <button id="doneEditBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold accent-bg text-white transition cursor-pointer">
+            <i data-lucide="check" class="w-3.5 h-3.5"></i>
+            Guardar y ver página
+          </button>
+        </div>
+      </div>
+
+      <!-- Extra Future Tools Bar -->
+      <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-white/10">
+        <span class="text-xs font-medium text-slate-400 mr-1">Agregar a tu página:</span>
+        <button id="quickAddLinkBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700 transition cursor-pointer">
+          <i data-lucide="link-2" class="w-3.5 h-3.5 accent-text"></i>
+          + Agregar link
+        </button>
+        <button id="quickAddImageBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700 transition cursor-pointer">
+          <i data-lucide="image-plus" class="w-3.5 h-3.5 accent-text"></i>
+          + Agregar imagen
+        </button>
+        <button id="quickAddSectionBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700 transition cursor-pointer">
+          <i data-lucide="layout-list" class="w-3.5 h-3.5 accent-text"></i>
+          + Nuevo apartado
+        </button>
+        <div class="flex items-center gap-1.5 ml-auto">
+          <span class="text-xs text-slate-400">Tema:</span>
+          <button type="button" data-theme-color="indigo" title="Índigo" class="w-5 h-5 rounded-full bg-indigo-600 border-2 border-white/40 cursor-pointer"></button>
+          <button type="button" data-theme-color="emerald" title="Esmeralda" class="w-5 h-5 rounded-full bg-emerald-600 border-2 border-transparent cursor-pointer"></button>
+          <button type="button" data-theme-color="sky" title="Azul" class="w-5 h-5 rounded-full bg-sky-600 border-2 border-transparent cursor-pointer"></button>
+          <button type="button" data-theme-color="rose" title="Rosa" class="w-5 h-5 rounded-full bg-rose-600 border-2 border-transparent cursor-pointer"></button>
+          <button type="button" data-theme-color="amber" title="Ámbar" class="w-5 h-5 rounded-full bg-amber-600 border-2 border-transparent cursor-pointer"></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-10">
+    <!-- Personal Profile Section -->
+    <section class="rounded-2xl border border-slate-800 bg-slate-900/60 p-6 sm:p-8 shadow-xl">
+      <!-- View Mode -->
+      <div id="profileView" class="space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center gap-5">
+          <div id="heroAvatarWrap" class="hidden w-20 h-20 rounded-2xl overflow-hidden border border-slate-700 shrink-0">
+            <img id="heroAvatarImg" src="" alt="Foto de perfil" class="w-full h-full object-cover" />
+          </div>
+          <div class="space-y-2">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-medium accent-soft-bg accent-text border accent-border">
+              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+              <span id="viewRole">Estudiante de Ingeniería · UNITEC</span>
+            </div>
+            <h1 id="viewName" class="text-2xl sm:text-4xl font-extrabold tracking-tight text-white">
+              Kevin Aliat González Rodríguez
+            </h1>
+            <p id="viewLocation" class="text-sm text-slate-400 flex items-center gap-1.5">
+              <i data-lucide="map-pin" class="w-4 h-4 text-slate-500"></i>
+              <span>Estado de México, México</span>
+            </p>
+          </div>
+        </div>
+
+        <p id="viewBio" class="text-slate-300 text-sm sm:text-base leading-relaxed max-w-3xl">
+          Estudiante de ingeniería en UNITEC con conocimientos en programación (Python, JavaScript, HTML), reparación independiente de electrónica y smartphones, mantenimiento de drones DJI y experiencia en atención al cliente.
+        </p>
+
+        <div id="viewSkills" class="flex flex-wrap gap-2"></div>
+
+        <div class="pt-4 border-t border-slate-800/80 flex flex-wrap gap-4 sm:gap-6 text-sm">
+          <a id="viewEmailLink" href="mailto:gkevinaliat@gmail.com" class="inline-flex items-center gap-2 text-slate-300 hover:text-white transition">
+            <i data-lucide="mail" class="w-4 h-4 accent-text"></i>
+            <span id="viewEmail">gkevinaliat@gmail.com</span>
+          </a>
+          <a id="viewPhoneLink" href="tel:5663977377" class="inline-flex items-center gap-2 text-slate-300 hover:text-white transition">
+            <i data-lucide="phone" class="w-4 h-4 accent-text"></i>
+            <span id="viewPhone">56 6397 7377</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Edit Mode Form -->
+      <div id="profileEdit" class="hidden space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
+          <h2 class="text-lg font-bold text-white flex items-center gap-2">
+            <i data-lucide="user-cog" class="w-5 h-5 accent-text"></i>
+            Editar información personal
+          </h2>
+          <div class="flex items-center gap-2">
+            <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 cursor-pointer transition">
+              <i data-lucide="camera" class="w-3.5 h-3.5"></i>
+              <span>Subir foto de perfil</span>
+              <input id="avatarFileInput" type="file" accept="image/*" class="hidden" />
+            </label>
+            <button id="removeAvatarBtn" type="button" class="hidden px-2.5 py-1.5 rounded-lg text-xs font-medium bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 cursor-pointer transition">
+              Quitar foto
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="inputName" class="block text-xs font-medium text-slate-400 mb-1.5">Nombre completo</label>
+            <input id="inputName" type="text" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 focus:border-indigo-500 focus:outline-none text-sm text-white" />
+          </div>
+          <div>
+            <label for="inputRole" class="block text-xs font-medium text-slate-400 mb-1.5">Título o actividad principal</label>
+            <input id="inputRole" type="text" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 focus:border-indigo-500 focus:outline-none text-sm text-white" />
+          </div>
+          <div>
+            <label for="inputEmail" class="block text-xs font-medium text-slate-400 mb-1.5">Correo electrónico</label>
+            <input id="inputEmail" type="email" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 focus:border-indigo-500 focus:outline-none text-sm text-white" />
+          </div>
+          <div>
+            <label for="inputPhone" class="block text-xs font-medium text-slate-400 mb-1.5">Teléfono</label>
+            <input id="inputPhone" type="text" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 focus:border-indigo-500 focus:outline-none text-sm text-white" />
+          </div>
+          <div class="sm:col-span-2">
+            <label for="inputLocation" class="block text-xs font-medium text-slate-400 mb-1.5">Ubicación</label>
+            <input id="inputLocation" type="text" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 focus:border-indigo-500 focus:outline-none text-sm text-white" />
+          </div>
+          <div class="sm:col-span-2">
+            <label for="inputBio" class="block text-xs font-medium text-slate-400 mb-1.5">Descripción / Sobre mí</label>
+            <textarea id="inputBio" rows="3" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 focus:border-indigo-500 focus:outline-none text-sm text-white resize-y"></textarea>
+          </div>
+          <div class="sm:col-span-2">
+            <label for="inputSkills" class="block text-xs font-medium text-slate-400 mb-1.5">Habilidades (separadas por coma)</label>
+            <input id="inputSkills" type="text" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 focus:border-indigo-500 focus:outline-none text-sm text-white" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Two Videos Section -->
+    <section class="space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-bold text-white flex items-center gap-2">
+            <i data-lucide="film" class="w-6 h-6 accent-text"></i>
+            Mis Videos
+          </h2>
+          <p class="text-sm text-slate-400 mt-1">
+            Sube archivos desde tu dispositivo o pega enlaces de YouTube, Google Drive, Vimeo o MP4.
+          </p>
+        </div>
+      </div>
+
+      <div id="videosGrid" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Rendered by JS -->
+      </div>
+    </section>
+
+    <!-- Custom Links Section -->
+    <section id="linksSection" class="space-y-4">
+      <div class="flex items-center justify-between gap-3">
+        <div>
+          <h2 class="text-xl font-bold text-white flex items-center gap-2">
+            <i data-lucide="globe" class="w-5 h-5 accent-text"></i>
+            Enlaces y Redes
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-400 mt-0.5">Agrega accesos directos a tu GitHub, redes sociales, portafolio o WhatsApp.</p>
+        </div>
+        <button id="addLinkBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold accent-bg text-white transition cursor-pointer shrink-0">
+          <i data-lucide="plus" class="w-4 h-4"></i>
+          Agregar link
+        </button>
+      </div>
+      <div id="linksGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+    </section>
+
+    <!-- Custom Images Gallery Section -->
+    <section id="imagesSection" class="space-y-4">
+      <div class="flex items-center justify-between gap-3">
+        <div>
+          <h2 class="text-xl font-bold text-white flex items-center gap-2">
+            <i data-lucide="images" class="w-5 h-5 accent-text"></i>
+            Galería de Imágenes
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-400 mt-0.5">Sube fotos de tus proyectos, reparaciones o drones, o pega enlaces de imágenes.</p>
+        </div>
+        <button id="addImageBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold accent-bg text-white transition cursor-pointer shrink-0">
+          <i data-lucide="image-plus" class="w-4 h-4"></i>
+          Agregar imagen
+        </button>
+      </div>
+      <div id="imagesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- Custom Extra Sections ("Apartados") -->
+    <section id="customSectionsWrap" class="space-y-4">
+      <div class="flex items-center justify-between gap-3">
+        <div>
+          <h2 class="text-xl font-bold text-white flex items-center gap-2">
+            <i data-lucide="layers" class="w-5 h-5 accent-text"></i>
+            Apartados Extra
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-400 mt-0.5">Crea secciones nuevas para experiencia, proyectos, servicios o avisos.</p>
+        </div>
+        <button id="addSectionBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold accent-bg text-white transition cursor-pointer shrink-0">
+          <i data-lucide="plus" class="w-4 h-4"></i>
+          Nuevo apartado
+        </button>
+      </div>
+      <div id="customSectionsList" class="space-y-4"></div>
+    </section>
+
+    <!-- Sharing & Hosting Guide -->
+    <section class="rounded-2xl border border-slate-800/80 bg-slate-900/40 p-5 sm:p-6">
+      <div class="flex items-start gap-3">
+        <div class="p-2 rounded-xl accent-soft-bg accent-text shrink-0 mt-0.5">
+          <i data-lucide="share-2" class="w-5 h-5"></i>
+        </div>
+        <div class="space-y-2 text-sm text-slate-300">
+          <h3 class="font-semibold text-white">¿Cómo guardar y subir tus cambios a GitHub?</h3>
+          <p class="text-slate-400 leading-relaxed">
+            1. Usa <strong>Editar</strong> para cambiar tus datos, agregar links, subir imágenes o crear apartados nuevos.<br />
+            2. Haz clic en <strong>Guardar</strong> para conservar los cambios en este navegador, o en <strong>Descargar HTML</strong> para bajar el archivo <code class="px-1.5 py-0.5 rounded bg-slate-800 accent-text text-xs">index.html</code> ya actualizado.<br />
+            3. Sube ese <code class="px-1.5 py-0.5 rounded bg-slate-800 accent-text text-xs">index.html</code> a tu repositorio en GitHub Pages y usa <strong>Copiar enlace</strong> cuando ya esté publicado.
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Add Link Modal -->
+  <div id="linkModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+      <h3 class="text-lg font-bold text-white flex items-center gap-2">
+        <i data-lucide="link-2" class="w-5 h-5 accent-text"></i>
+        Agregar nuevo enlace
+      </h3>
+      <div class="space-y-3">
+        <div>
+          <label for="newLinkTitle" class="block text-xs font-medium text-slate-400 mb-1">Nombre del enlace</label>
+          <input id="newLinkTitle" type="text" placeholder="Ej. Mi GitHub, WhatsApp, Instagram..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 focus:border-indigo-500 focus:outline-none text-sm text-white" />
+        </div>
+        <div>
+          <label for="newLinkUrl" class="block text-xs font-medium text-slate-400 mb-1">URL (enlace completo)</label>
+          <input id="newLinkUrl" type="url" placeholder="https://..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 focus:border-indigo-500 focus:outline-none text-sm text-white" />
+        </div>
+        <div>
+          <label for="newLinkTag" class="block text-xs font-medium text-slate-400 mb-1">Etiqueta corta (opcional)</label>
+          <input id="newLinkTag" type="text" placeholder="Ej. Código, Contacto, Red social" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 focus:border-indigo-500 focus:outline-none text-sm text-white" />
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button id="cancelLinkBtn" type="button" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 transition cursor-pointer">Cancelar</button>
+        <button id="saveLinkBtn" type="button" class="px-4 py-2 rounded-xl text-sm font-semibold accent-bg text-white transition cursor-pointer">Agregar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Image Modal -->
+  <div id="imageModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+      <h3 class="text-lg font-bold text-white flex items-center gap-2">
+        <i data-lucide="image-plus" class="w-5 h-5 accent-text"></i>
+        Agregar imagen
+      </h3>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-medium text-slate-400 mb-1.5">Subir desde tu dispositivo</label>
+          <label class="flex items-center justify-center gap-2 px-4 py-3 rounded-xl border border-dashed border-slate-700 hover:border-indigo-500 bg-slate-950 text-xs sm:text-sm text-slate-300 cursor-pointer transition">
+            <i data-lucide="upload" class="w-4 h-4 accent-text"></i>
+            <span id="newImageFileName">Seleccionar foto (JPG, PNG, WebP)...</span>
+            <input id="newImageFileInput" type="file" accept="image/*" class="hidden" />
+          </label>
+        </div>
+        <div class="text-center text-xs text-slate-500">— o pega un enlace de imagen —</div>
+        <div>
+          <input id="newImageUrl" type="url" placeholder="https://.../imagen.jpg" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 focus:border-indigo-500 focus:outline-none text-sm text-white" />
+        </div>
+        <div>
+          <label for="newImageCaption" class="block text-xs font-medium text-slate-400 mb-1">Título o descripción corta</label>
+          <input id="newImageCaption" type="text" placeholder="Ej. Reparación de tarjeta madre / Dron DJI" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 focus:border-indigo-500 focus:outline-none text-sm text-white" />
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button id="cancelImageBtn" type="button" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 transition cursor-pointer">Cancelar</button>
+        <button id="saveImageBtn" type="button" class="px-4 py-2 rounded-xl text-sm font-semibold accent-bg text-white transition cursor-pointer">Agregar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Custom Section Modal -->
+  <div id="sectionModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+      <h3 class="text-lg font-bold text-white flex items-center gap-2">
+        <i data-lucide="layout-list" class="w-5 h-5 accent-text"></i>
+        Nuevo apartado
+      </h3>
+      <div class="space-y-3">
+        <div>
+          <label for="newSectionTitle" class="block text-xs font-medium text-slate-400 mb-1">Título del apartado</label>
+          <input id="newSectionTitle" type="text" placeholder="Ej. Servicios técnicos, Proyectos, Formación..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 focus:border-indigo-500 focus:outline-none text-sm text-white" />
+        </div>
+        <div>
+          <label for="newSectionBody" class="block text-xs font-medium text-slate-400 mb-1">Contenido</label>
+          <textarea id="newSectionBody" rows="4" placeholder="Escribe aquí la información de este apartado..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 focus:border-indigo-500 focus:outline-none text-sm text-white resize-y"></textarea>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button id="cancelSectionBtn" type="button" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 transition cursor-pointer">Cancelar</button>
+        <button id="saveSectionBtn" type="button" class="px-4 py-2 rounded-xl text-sm font-semibold accent-bg text-white transition cursor-pointer">Crear apartado</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reset Confirmation Modal -->
+  <div id="resetModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center gap-3 text-rose-400">
+        <i data-lucide="alert-triangle" class="w-6 h-6 shrink-0"></i>
+        <h3 class="text-lg font-bold text-white">¿Restaurar valores originales?</h3>
+      </div>
+      <p class="text-sm text-slate-300">
+        Se borrarán los cambios guardados en este navegador y volverán tu perfil inicial, los espacios de video vacíos y las secciones por defecto.
+      </p>
+      <div class="flex justify-end gap-2 pt-2">
+        <button id="cancelResetBtn" type="button" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 transition cursor-pointer">
+          Cancelar
+        </button>
+        <button id="confirmResetBtn" type="button" class="px-4 py-2 rounded-xl text-sm font-semibold bg-rose-600 hover:bg-rose-500 text-white transition cursor-pointer">
+          Sí, restaurar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="pointer-events-none fixed bottom-5 right-5 z-50 opacity-0 translate-y-2 transition-all duration-200">
+    <div class="flex items-center gap-2.5 px-4 py-3 rounded-xl bg-slate-800 border border-slate-700 text-white text-sm font-medium shadow-2xl max-w-sm">
+      <i id="toastIcon" data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+      <span id="toastText">Listo</span>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'kevin_video_portfolio_v2';
+
+    const THEMES = {
+      indigo: { accent: '#4f46e5', hover: '#6366f1', soft: 'rgba(79, 70, 229, 0.15)', border: 'rgba(99, 102, 241, 0.35)', text: '#a5b4fc' },
+      emerald: { accent: '#059669', hover: '#10b981', soft: 'rgba(16, 185, 129, 0.15)', border: 'rgba(52, 211, 153, 0.35)', text: '#6ee7b7' },
+      sky: { accent: '#0284c7', hover: '#0ea5e9', soft: 'rgba(14, 165, 233, 0.15)', border: 'rgba(56, 189, 248, 0.35)', text: '#7dd3fc' },
+      rose: { accent: '#e11d48', hover: '#f43f5e', soft: 'rgba(244, 63, 94, 0.15)', border: 'rgba(251, 113, 133, 0.35)', text: '#fda4af' },
+      amber: { accent: '#d97706', hover: '#f59e0b', soft: 'rgba(245, 158, 11, 0.15)', border: 'rgba(251, 191, 36, 0.35)', text: '#fcd34d' }
+    };
+
+    const DEFAULT_STATE = /*DEFAULT_STATE_START*/{
+      theme: 'indigo',
+      profile: {
+        name: 'Kevin Aliat González Rodríguez',
+        role: 'Estudiante de Ingeniería · UNITEC',
+        location: 'Estado de México, México',
+        email: 'gkevinaliat@gmail.com',
+        phone: '56 6397 7377',
+        bio: 'Estudiante de ingeniería en UNITEC con conocimientos en programación (Python, JavaScript, HTML), reparación independiente de electrónica y smartphones, mantenimiento de drones DJI y experiencia en atención al cliente.',
+        skills: ['Python', 'JavaScript', 'HTML', 'Reparación electrónica', 'Mantenimiento DJI', 'Atención al cliente'],
+        avatarDataUrl: ''
+      },
+      videos: [
+        {
+          id: 1,
+          title: 'Video 1 — Mi presentación o proyecto',
+          description: 'Agrega una breve descripción de lo que muestras en este primer video.',
+          url: '',
+          sourceType: 'none',
+          fileName: ''
+        },
+        {
+          id: 2,
+          title: 'Video 2 — Segundo video destacado',
+          description: 'Explica de qué trata tu segundo video o qué habilidades demuestras aquí.',
+          url: '',
+          sourceType: 'none',
+          fileName: ''
+        }
+      ],
+      links: [],
+      images: [],
+      customSections: []
+    }/*DEFAULT_STATE_END*/;
+
+    const localBlobUrls = { 1: '', 2: '' };
+    let pendingImageDataUrl = '';
+    let state = loadState();
+    let isEditMode = false;
+    let toastTimer = null;
+
+    function cloneDefault() {
+      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return cloneDefault();
+        const parsed = JSON.parse(raw);
+        if (!parsed || !parsed.profile || !Array.isArray(parsed.videos) || parsed.videos.length !== 2) {
+          return cloneDefault();
+        }
+        return {
+          theme: THEMES[parsed.theme] ? parsed.theme : 'indigo',
+          profile: { ...DEFAULT_STATE.profile, ...parsed.profile },
+          videos: parsed.videos.map((v, idx) => ({
+            id: idx + 1,
+            title: v.title || DEFAULT_STATE.videos[idx].title,
+            description: v.description || '',
+            url: v.sourceType === 'url' ? (v.url || '') : '',
+            sourceType: v.sourceType === 'url' && v.url ? 'url' : 'none',
+            fileName: ''
+          })),
+          links: Array.isArray(parsed.links) ? parsed.links : [],
+          images: Array.isArray(parsed.images) ? parsed.images : [],
+          customSections: Array.isArray(parsed.customSections) ? parsed.customSections : []
+        };
+      } catch (e) {
+        return cloneDefault();
+      }
+    }
+
+    function saveState() {
+      try {
+        const toPersist = {
+          theme: state.theme,
+          profile: state.profile,
+          videos: state.videos.map(v => ({
+            id: v.id,
+            title: v.title,
+            description: v.description,
+            url: v.sourceType === 'url' ? v.url : '',
+            sourceType: v.sourceType === 'url' ? 'url' : 'none',
+            fileName: ''
+          })),
+          links: state.links,
+          images: state.images,
+          customSections: state.customSections
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(toPersist));
+      } catch (e) {
+        showToast('Espacio de guardado lleno en el navegador. Usa "Descargar HTML".', true);
+      }
+    }
+
+    function applyTheme(themeKey) {
+      const t = THEMES[themeKey] || THEMES.indigo;
+      const root = document.documentElement;
+      root.style.setProperty('--accent', t.accent);
+      root.style.setProperty('--accent-hover', t.hover);
+      root.style.setProperty('--accent-soft', t.soft);
+      root.style.setProperty('--accent-border', t.border);
+      root.style.setProperty('--accent-text', t.text);
+      document.querySelectorAll('[data-theme-color]').forEach(btn => {
+        const active = btn.getAttribute('data-theme-color') === themeKey;
+        btn.classList.toggle('border-white', active);
+        btn.classList.toggle('border-transparent', !active);
+      });
+    }
+
+    function showToast(message, isError = false) {
+      const toast = document.getElementById('toast');
+      const toastText = document.getElementById('toastText');
+      const toastIcon = document.getElementById('toastIcon');
+      toastText.textContent = message;
+      toastIcon.setAttribute('data-lucide', isError ? 'alert-circle' : 'check-circle-2');
+      toastIcon.className = isError ? 'w-4 h-4 text-amber-400 shrink-0' : 'w-4 h-4 text-emerald-400 shrink-0';
+      if (window.lucide) lucide.createIcons();
+
+      toast.classList.remove('opacity-0', 'translate-y-2');
+      toast.classList.add('opacity-100', 'translate-y-0');
+
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        toast.classList.remove('opacity-100', 'translate-y-0');
+      }, 3400);
+    }
+
+    function getInitials(name) {
+      const parts = (name || 'KA').trim().split(/\s+/).filter(Boolean);
+      if (parts.length === 0) return 'KA';
+      if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+      return (parts[0][0] + parts[1][0]).toUpperCase();
+    }
+
+    function parseEmbedUrl(rawUrl) {
+      const url = (rawUrl || '').trim();
+      if (!url) return null;
+
+      const ytMatch = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/);
+      if (ytMatch) return { kind: 'iframe', src: `https://www.youtube.com/embed/${ytMatch[1]}` };
+
+      const vimeoMatch = url.match(/vimeo\.com\/(?:video\/)?(\d+)/);
+      if (vimeoMatch) return { kind: 'iframe', src: `https://player.vimeo.com/video/${vimeoMatch[1]}` };
+
+      const driveMatch = url.match(/drive\.google\.com\/file\/d\/([A-Za-z0-9_-]+)/);
+      if (driveMatch) return { kind: 'iframe', src: `https://drive.google.com/file/d/${driveMatch[1]}/preview` };
+
+      return { kind: 'video', src: url };
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderProfile() {
+      const p = state.profile;
+      const avatarBadge = document.getElementById('avatarBadge');
+      const avatarImg = document.getElementById('avatarImg');
+      const heroWrap = document.getElementById('heroAvatarWrap');
+      const heroImg = document.getElementById('heroAvatarImg');
+      const removeAvatarBtn = document.getElementById('removeAvatarBtn');
+
+      avatarBadge.textContent = getInitials(p.name);
+      if (p.avatarDataUrl) {
+        avatarImg.src = p.avatarDataUrl;
+        avatarImg.classList.remove('hidden');
+        avatarBadge.classList.add('hidden');
+        heroImg.src = p.avatarDataUrl;
+        heroWrap.classList.remove('hidden');
+        removeAvatarBtn.classList.remove('hidden');
+      } else {
+        avatarImg.classList.add('hidden');
+        avatarBadge.classList.remove('hidden');
+        heroWrap.classList.add('hidden');
+        removeAvatarBtn.classList.add('hidden');
+      }
+
+      document.getElementById('navName').textContent = p.name || 'Mi Página';
+      document.getElementById('viewName').textContent = p.name || 'Sin nombre';
+      document.getElementById('viewRole').textContent = p.role || 'Perfil personal';
+      document.getElementById('viewLocation').querySelector('span').textContent = p.location || '';
+      document.getElementById('viewBio').textContent = p.bio || '';
+
+      const emailEl = document.getElementById('viewEmail');
+      const emailLink = document.getElementById('viewEmailLink');
+      emailEl.textContent = p.email || '';
+      emailLink.href = p.email ? `mailto:${p.email}` : '#email';
+      emailLink.style.display = p.email ? 'inline-flex' : 'none';
+
+      const phoneEl = document.getElementById('viewPhone');
+      const phoneLink = document.getElementById('viewPhoneLink');
+      phoneEl.textContent = p.phone || '';
+      phoneLink.href = p.phone ? `tel:${p.phone.replace(/\s+/g, '')}` : '#phone';
+      phoneLink.style.display = p.phone ? 'inline-flex' : 'none';
+
+      const skillsContainer = document.getElementById('viewSkills');
+      skillsContainer.innerHTML = '';
+      (p.skills || []).filter(Boolean).forEach(skill => {
+        const badge = document.createElement('span');
+        badge.className = 'px-3 py-1 rounded-lg text-xs font-medium bg-slate-800 text-slate-200 border border-slate-700/80';
+        badge.textContent = skill;
+        skillsContainer.appendChild(badge);
+      });
+
+      document.getElementById('inputName').value = p.name || '';
+      document.getElementById('inputRole').value = p.role || '';
+      document.getElementById('inputEmail').value = p.email || '';
+      document.getElementById('inputPhone').value = p.phone || '';
+      document.getElementById('inputLocation').value = p.location || '';
+      document.getElementById('inputBio').value = p.bio || '';
+      document.getElementById('inputSkills').value = (p.skills || []).join(', ');
+    }
+
+    function renderVideos() {
+      const grid = document.getElementById('videosGrid');
+      grid.innerHTML = '';
+
+      state.videos.forEach((video, index) => {
+        const card = document.createElement('article');
+        card.className = 'rounded-2xl border border-slate-800 bg-slate-900/60 overflow-hidden flex flex-col shadow-xl';
+
+        const localSrc = localBlobUrls[video.id];
+        const hasLocal = video.sourceType === 'local' && localSrc;
+        const hasUrl = video.sourceType === 'url' && video.url;
+        const parsedUrl = hasUrl ? parseEmbedUrl(video.url) : null;
+
+        let playerHtml = '';
+        if (hasLocal) {
+          playerHtml = `
+            <div class="relative aspect-video bg-black">
+              <video src="${localSrc}" controls playsinline class="w-full h-full object-contain"></video>
+              <span class="absolute top-3 left-3 px-2.5 py-1 rounded-md text-[11px] font-medium bg-slate-950/80 text-emerald-300 border border-emerald-500/30 backdrop-blur-sm">
+                Archivo local: ${escapeHtml(video.fileName)}
+              </span>
+            </div>
+          `;
+        } else if (parsedUrl) {
+          if (parsedUrl.kind === 'iframe') {
+            playerHtml = `
+              <div class="relative aspect-video bg-black">
+                <iframe src="${escapeHtml(parsedUrl.src)}" class="w-full h-full border-0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+              </div>
+            `;
+          } else {
+            playerHtml = `
+              <div class="relative aspect-video bg-black">
+                <video src="${escapeHtml(parsedUrl.src)}" controls playsinline class="w-full h-full object-contain"></video>
+              </div>
+            `;
+          }
+        } else {
+          playerHtml = `
+            <div data-dropzone="${video.id}" class="aspect-video bg-slate-950/80 border-b border-slate-800 flex flex-col items-center justify-center p-6 text-center transition">
+              <div class="w-12 h-12 rounded-2xl accent-soft-bg accent-text flex items-center justify-center mb-3">
+                <i data-lucide="video" class="w-6 h-6"></i>
+              </div>
+              <p class="text-sm font-semibold text-white">Espacio para Video ${video.id}</p>
+              <p class="text-xs text-slate-400 mt-1 max-w-xs">
+                Arrastra un video aquí, selecciónalo desde tu dispositivo o pega un enlace abajo.
+              </p>
+            </div>
+          `;
+        }
+
+        card.innerHTML = `
+          ${playerHtml}
+          <div class="p-5 sm:p-6 flex-1 flex flex-col justify-between gap-4">
+            ${isEditMode ? `
+              <div class="space-y-3">
+                <div>
+                  <label class="block text-xs font-medium text-slate-400 mb-1">Título del Video ${video.id}</label>
+                  <input type="text" data-video-title="${video.id}" value="${escapeHtml(video.title)}" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 focus:border-indigo-500 focus:outline-none text-sm font-semibold text-white" />
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-slate-400 mb-1">Descripción</label>
+                  <textarea rows="2" data-video-desc="${video.id}" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 focus:border-indigo-500 focus:outline-none text-sm text-slate-200 resize-y">${escapeHtml(video.description)}</textarea>
+                </div>
+              </div>
+            ` : `
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-semibold uppercase tracking-wider accent-text">Video ${index + 1}</span>
+                  ${(hasLocal || hasUrl) ? `
+                    <button type="button" data-clear-video="${video.id}" class="text-xs text-slate-400 hover:text-rose-400 inline-flex items-center gap-1 transition cursor-pointer">
+                      <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                      Quitar
+                    </button>
+                  ` : ''}
+                </div>
+                <h3 class="text-lg font-bold text-white">${escapeHtml(video.title)}</h3>
+                <p class="text-sm text-slate-400 leading-relaxed">${escapeHtml(video.description)}</p>
+              </div>
+            `}
+
+            <div class="pt-4 border-t border-slate-800/80 space-y-3">
+              <div class="flex flex-wrap items-center gap-2">
+                <label class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold accent-bg text-white transition cursor-pointer shadow-md">
+                  <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                  <span>Subir archivo de video</span>
+                  <input type="file" accept="video/*" data-video-file="${video.id}" class="hidden" />
+                </label>
+                ${(hasLocal || hasUrl) && isEditMode ? `
+                  <button type="button" data-clear-video="${video.id}" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium bg-slate-800 hover:bg-rose-500/20 text-rose-300 border border-rose-500/30 transition cursor-pointer">
+                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                    Quitar video
+                  </button>
+                ` : ''}
+              </div>
+
+              <div class="flex items-center gap-2">
+                <input
+                  type="url"
+                  data-video-url-input="${video.id}"
+                  value="${video.sourceType === 'url' ? escapeHtml(video.url) : ''}"
+                  placeholder="O pega enlace (YouTube, Drive, Vimeo, MP4)..."
+                  class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 focus:border-indigo-500 focus:outline-none text-xs sm:text-sm text-slate-200 placeholder:text-slate-500"
+                />
+                <button type="button" data-apply-url="${video.id}" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 transition shrink-0 cursor-pointer">
+                  Cargar
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+
+        grid.appendChild(card);
+      });
+
+      attachVideoListeners();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderLinks() {
+      const grid = document.getElementById('linksGrid');
+      grid.innerHTML = '';
+
+      if (state.links.length === 0) {
+        grid.innerHTML = `
+          <div class="sm:col-span-2 lg:col-span-3 rounded-2xl border border-dashed border-slate-800 bg-slate-900/30 p-6 text-center text-sm text-slate-400">
+            Aún no has agregado enlaces. Haz clic en <strong>+ Agregar link</strong> para añadir tus redes, GitHub o WhatsApp.
+          </div>
+        `;
+        return;
+      }
+
+      state.links.forEach((link, idx) => {
+        const card = document.createElement('div');
+        card.className = 'rounded-2xl border border-slate-800 bg-slate-900/60 p-4 flex items-center justify-between gap-3 hover:border-slate-700 transition';
+        card.innerHTML = `
+          <a href="${escapeHtml(link.url)}" target="_blank" rel="noopener noreferrer" class="flex items-center gap-3 min-w-0 flex-1 group">
+            <div class="w-10 h-10 rounded-xl accent-soft-bg accent-text flex items-center justify-center shrink-0">
+              <i data-lucide="external-link" class="w-4 h-4"></i>
+            </div>
+            <div class="min-w-0">
+              <p class="font-semibold text-sm text-white group-hover:underline truncate">${escapeHtml(link.title)}</p>
+              <p class="text-xs text-slate-400 truncate">${escapeHtml(link.tag || link.url)}</p>
+            </div>
+          </a>
+          <button type="button" data-delete-link="${idx}" title="Eliminar enlace" class="p-2 rounded-lg text-slate-500 hover:text-rose-400 hover:bg-slate-800 transition cursor-pointer shrink-0">
+            <i data-lucide="trash-2" class="w-4 h-4"></i>
+          </button>
+        `;
+        grid.appendChild(card);
+      });
+
+      document.querySelectorAll('[data-delete-link]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.getAttribute('data-delete-link'));
+          state.links.splice(idx, 1);
+          saveState();
+          renderLinks();
+          showToast('Enlace eliminado.');
+        });
+      });
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderImages() {
+      const grid = document.getElementById('imagesGrid');
+      grid.innerHTML = '';
+
+      if (state.images.length === 0) {
+        grid.innerHTML = `
+          <div class="sm:col-span-2 lg:col-span-3 rounded-2xl border border-dashed border-slate-800 bg-slate-900/30 p-6 text-center text-sm text-slate-400">
+            Aún no hay imágenes en tu galería. Usa <strong>+ Agregar imagen</strong> cuando quieras mostrar fotos de tus proyectos o trabajos.
+          </div>
+        `;
+        return;
+      }
+
+      state.images.forEach((img, idx) => {
+        const card = document.createElement('article');
+        card.className = 'rounded-2xl border border-slate-800 bg-slate-900/60 overflow-hidden flex flex-col shadow-lg';
+        card.innerHTML = `
+          <div class="relative aspect-[4/3] bg-slate-950">
+            <img src="${escapeHtml(img.src)}" alt="${escapeHtml(img.caption || 'Imagen')}" class="w-full h-full object-cover" />
+            <button type="button" data-delete-image="${idx}" title="Eliminar imagen" class="absolute top-2.5 right-2.5 p-2 rounded-lg bg-slate-950/80 hover:bg-rose-600 text-slate-200 hover:text-white border border-slate-700 transition cursor-pointer">
+              <i data-lucide="trash-2" class="w-4 h-4"></i>
+            </button>
+          </div>
+          ${img.caption ? `<p class="p-3.5 text-xs sm:text-sm text-slate-300">${escapeHtml(img.caption)}</p>` : ''}
+        `;
+        grid.appendChild(card);
+      });
+
+      document.querySelectorAll('[data-delete-image]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.getAttribute('data-delete-image'));
+          state.images.splice(idx, 1);
+          saveState();
+          renderImages();
+          showToast('Imagen eliminada.');
+        });
+      });
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderCustomSections() {
+      const wrap = document.getElementById('customSectionsList');
+      wrap.innerHTML = '';
+
+      if (state.customSections.length === 0) {
+        wrap.innerHTML = `
+          <div class="rounded-2xl border border-dashed border-slate-800 bg-slate-900/30 p-6 text-center text-sm text-slate-400">
+            Aquí puedes añadir apartados nuevos (por ejemplo: <em>Experiencia</em>, <em>Servicios</em> o <em>Proyectos</em>) usando <strong>+ Nuevo apartado</strong>.
+          </div>
+        `;
+        return;
+      }
+
+      state.customSections.forEach((sec, idx) => {
+        const card = document.createElement('article');
+        card.className = 'rounded-2xl border border-slate-800 bg-slate-900/60 p-6 space-y-3 shadow-lg';
+        if (isEditMode) {
+          card.innerHTML = `
+            <div class="flex items-center justify-between gap-2">
+              <input type="text" data-sec-title="${idx}" value="${escapeHtml(sec.title)}" class="flex-1 px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 focus:border-indigo-500 focus:outline-none text-base font-bold text-white" />
+              <button type="button" data-delete-sec="${idx}" class="p-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 transition cursor-pointer">
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+              </button>
+            </div>
+            <textarea rows="3" data-sec-body="${idx}" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 focus:border-indigo-500 focus:outline-none text-sm text-slate-200 resize-y">${escapeHtml(sec.body)}</textarea>
+          `;
+        } else {
+          card.innerHTML = `
+            <div class="flex items-start justify-between gap-3">
+              <h3 class="text-lg font-bold text-white">${escapeHtml(sec.title)}</h3>
+              <button type="button" data-delete-sec="${idx}" title="Eliminar apartado" class="p-1.5 rounded-lg text-slate-500 hover:text-rose-400 hover:bg-slate-800 transition cursor-pointer shrink-0">
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+              </button>
+            </div>
+            <p class="text-sm sm:text-base text-slate-300 whitespace-pre-line leading-relaxed">${escapeHtml(sec.body)}</p>
+          `;
+        }
+        wrap.appendChild(card);
+      });
+
+      document.querySelectorAll('[data-delete-sec]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.getAttribute('data-delete-sec'));
+          state.customSections.splice(idx, 1);
+          saveState();
+          renderCustomSections();
+          showToast('Apartado eliminado.');
+        });
+      });
+
+      document.querySelectorAll('[data-sec-title]').forEach(input => {
+        input.addEventListener('input', () => {
+          const idx = Number(input.getAttribute('data-sec-title'));
+          if (state.customSections[idx]) {
+            state.customSections[idx].title = input.value;
+            saveState();
+          }
+        });
+      });
+
+      document.querySelectorAll('[data-sec-body]').forEach(ta => {
+        ta.addEventListener('input', () => {
+          const idx = Number(ta.getAttribute('data-sec-body'));
+          if (state.customSections[idx]) {
+            state.customSections[idx].body = ta.value;
+            saveState();
+          }
+        });
+      });
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function handleLocalFile(videoId, file) {
+      if (!file) return;
+      if (!file.type.startsWith('video/')) {
+        showToast('Por favor selecciona un archivo de video válido (MP4, MOV, WebM).', true);
+        return;
+      }
+      if (localBlobUrls[videoId]) URL.revokeObjectURL(localBlobUrls[videoId]);
+      localBlobUrls[videoId] = URL.createObjectURL(file);
+      const vid = state.videos.find(v => v.id === videoId);
+      if (vid) {
+        vid.sourceType = 'local';
+        vid.fileName = file.name;
+        vid.url = '';
+      }
+      saveState();
+      renderVideos();
+      showToast(`Video ${videoId} cargado: ${file.name}`);
+    }
+
+    function attachVideoListeners() {
+      document.querySelectorAll('[data-video-file]').forEach(input => {
+        input.addEventListener('change', (e) => {
+          const id = Number(input.getAttribute('data-video-file'));
+          const file = e.target.files && e.target.files[0];
+          handleLocalFile(id, file);
+        });
+      });
+
+      document.querySelectorAll('[data-dropzone]').forEach(zone => {
+        const id = Number(zone.getAttribute('data-dropzone'));
+        zone.addEventListener('dragover', (e) => { e.preventDefault(); zone.classList.add('drop-active'); });
+        zone.addEventListener('dragleave', () => zone.classList.remove('drop-active'));
+        zone.addEventListener('drop', (e) => {
+          e.preventDefault();
+          zone.classList.remove('drop-active');
+          const file = e.dataTransfer.files && e.dataTransfer.files[0];
+          handleLocalFile(id, file);
+        });
+      });
+
+      document.querySelectorAll('[data-apply-url]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = Number(btn.getAttribute('data-apply-url'));
+          const input = document.querySelector(`[data-video-url-input="${id}"]`);
+          const url = (input.value || '').trim();
+          if (!url) { showToast('Pega primero un enlace de video.', true); return; }
+          if (!/^https?:\/\//i.test(url)) { showToast('El enlace debe empezar con https:// o http://', true); return; }
+          const vid = state.videos.find(v => v.id === id);
+          if (vid) { vid.sourceType = 'url'; vid.url = url; vid.fileName = ''; }
+          saveState();
+          renderVideos();
+          showToast(`Enlace cargado en Video ${id}`);
+        });
+      });
+
+      document.querySelectorAll('[data-video-url-input]').forEach(input => {
+        input.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            const id = input.getAttribute('data-video-url-input');
+            const btn = document.querySelector(`[data-apply-url="${id}"]`);
+            if (btn) btn.click();
+          }
+        });
+      });
+
+      document.querySelectorAll('[data-clear-video]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = Number(btn.getAttribute('data-clear-video'));
+          if (localBlobUrls[id]) { URL.revokeObjectURL(localBlobUrls[id]); localBlobUrls[id] = ''; }
+          const vid = state.videos.find(v => v.id === id);
+          if (vid) { vid.sourceType = 'none'; vid.url = ''; vid.fileName = ''; }
+          saveState();
+          renderVideos();
+          showToast(`Se quitó el Video ${id}`);
+        });
+      });
+
+      document.querySelectorAll('[data-video-title]').forEach(input => {
+        input.addEventListener('input', () => {
+          const id = Number(input.getAttribute('data-video-title'));
+          const vid = state.videos.find(v => v.id === id);
+          if (vid) { vid.title = input.value; saveState(); }
+        });
+      });
+
+      document.querySelectorAll('[data-video-desc]').forEach(textarea => {
+        textarea.addEventListener('input', () => {
+          const id = Number(textarea.getAttribute('data-video-desc'));
+          const vid = state.videos.find(v => v.id === id);
+          if (vid) { vid.description = textarea.value; saveState(); }
+        });
+      });
+    }
+
+    function setEditMode(active) {
+      isEditMode = active;
+      document.getElementById('profileView').classList.toggle('hidden', active);
+      document.getElementById('profileEdit').classList.toggle('hidden', !active);
+      document.getElementById('editBanner').classList.toggle('hidden', !active);
+
+      const label = document.getElementById('toggleEditLabel');
+      const btn = document.getElementById('toggleEditBtn');
+      if (active) {
+        label.textContent = 'Ver';
+        btn.classList.add('accent-border', 'accent-text');
+      } else {
+        label.textContent = 'Editar';
+        btn.classList.remove('accent-border', 'accent-text');
+        renderProfile();
+      }
+      renderVideos();
+      renderCustomSections();
+    }
+
+    function copyTextFallback(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      document.body.removeChild(ta);
+      return ok;
+    }
+
+    async function handleCopyLink() {
+      const currentUrl = window.location.href;
+      const isHosted = /^https?:\/\//i.test(currentUrl) && !currentUrl.includes('googleusercontent.com/sandbox');
+
+      let copied = false;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        try { await navigator.clipboard.writeText(currentUrl); copied = true; }
+        catch (e) { copied = copyTextFallback(currentUrl); }
+      } else {
+        copied = copyTextFallback(currentUrl);
+      }
+
+      if (copied) {
+        showToast(isHosted
+          ? 'Enlace de tu página copiado al portapapeles.'
+          : 'Enlace copiado. Para compartirlo en internet, usa "Descargar HTML" y súbelo a GitHub Pages.');
+      } else {
+        showToast('No se pudo copiar automáticamente; usa "Descargar HTML".', true);
+      }
+    }
+
+    function handleExportHtml() {
+      const wasEditing = isEditMode;
+      if (wasEditing) setEditMode(false);
+
+      const exportState = {
+        theme: state.theme,
+        profile: state.profile,
+        videos: state.videos.map(v => ({
+          id: v.id,
+          title: v.title,
+          description: v.description,
+          url: v.sourceType === 'url' ? v.url : '',
+          sourceType: v.sourceType === 'url' ? 'url' : 'none',
+          fileName: ''
+        })),
+        links: state.links,
+        images: state.images,
+        customSections: state.customSections
+      };
+
+      const docHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      const markerRegex = /\/\*DEFAULT_STATE_START\*\/[\s\S]*?\/\*DEFAULT_STATE_END\*\//;
+      const serialized = `/*DEFAULT_STATE_START*/${JSON.stringify(exportState, null, 2)}/*DEFAULT_STATE_END*/`;
+      const updatedHtml = docHtml.replace(markerRegex, serialized);
+
+      const blob = new Blob([updatedHtml], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'index.html';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+      if (wasEditing) setEditMode(true);
+
+      const hasLocalOnly = state.videos.some(v => v.sourceType === 'local');
+      showToast(hasLocalOnly
+        ? 'index.html descargado. Nota: los videos locales no se incrustan; usa enlaces de YouTube/Drive.'
+        : 'Archivo index.html descargado listo para subir a GitHub.');
+    }
+
+    // Profile input bindings
+    [
+      ['inputName', 'name'],
+      ['inputRole', 'role'],
+      ['inputEmail', 'email'],
+      ['inputPhone', 'phone'],
+      ['inputLocation', 'location'],
+      ['inputBio', 'bio']
+    ].forEach(([elId, key]) => {
+      document.getElementById(elId).addEventListener('input', (e) => {
+        state.profile[key] = e.target.value;
+        saveState();
+        document.getElementById('avatarBadge').textContent = getInitials(state.profile.name);
+        document.getElementById('navName').textContent = state.profile.name || 'Mi Página';
+      });
+    });
+
+    document.getElementById('inputSkills').addEventListener('input', (e) => {
+      state.profile.skills = e.target.value.split(',').map(s => s.trim()).filter(Boolean);
+      saveState();
+    });
+
+    // Profile avatar upload
+    document.getElementById('avatarFileInput').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        state.profile.avatarDataUrl = reader.result;
+        saveState();
+        renderProfile();
+        showToast('Foto de perfil actualizada.');
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById('removeAvatarBtn').addEventListener('click', () => {
+      state.profile.avatarDataUrl = '';
+      saveState();
+      renderProfile();
+      showToast('Foto de perfil quitada.');
+    });
+
+    // Theme picker
+    document.querySelectorAll('[data-theme-color]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const key = btn.getAttribute('data-theme-color');
+        state.theme = key;
+        applyTheme(key);
+        saveState();
+        showToast('Color de tema actualizado.');
+      });
+    });
+
+    // Top bar & edit controls
+    document.getElementById('toggleEditBtn').addEventListener('click', () => setEditMode(!isEditMode));
+    document.getElementById('doneEditBtn').addEventListener('click', () => {
+      saveState();
+      setEditMode(false);
+      showToast('Cambios guardados.');
+    });
+    document.getElementById('saveBrowserBtn').addEventListener('click', () => {
+      saveState();
+      if (isEditMode) setEditMode(false);
+      showToast('Cambios guardados en este navegador.');
+    });
+    document.getElementById('copyLinkBtn').addEventListener('click', handleCopyLink);
+    document.getElementById('exportHtmlBtn').addEventListener('click', handleExportHtml);
+
+    // Modals: Link
+    function openLinkModal() {
+      document.getElementById('newLinkTitle').value = '';
+      document.getElementById('newLinkUrl').value = '';
+      document.getElementById('newLinkTag').value = '';
+      document.getElementById('linkModal').classList.remove('hidden');
+    }
+    document.getElementById('addLinkBtn').addEventListener('click', openLinkModal);
+    document.getElementById('quickAddLinkBtn').addEventListener('click', openLinkModal);
+    document.getElementById('cancelLinkBtn').addEventListener('click', () => document.getElementById('linkModal').classList.add('hidden'));
+    document.getElementById('saveLinkBtn').addEventListener('click', () => {
+      const title = document.getElementById('newLinkTitle').value.trim();
+      const url = document.getElementById('newLinkUrl').value.trim();
+      const tag = document.getElementById('newLinkTag').value.trim();
+      if (!title || !/^https?:\/\//i.test(url)) {
+        showToast('Escribe un nombre y una URL válida (https://...).', true);
+        return;
+      }
+      state.links.push({ title, url, tag });
+      saveState();
+      renderLinks();
+      document.getElementById('linkModal').classList.add('hidden');
+      showToast('Enlace agregado.');
+    });
+
+    // Modals: Image
+    function openImageModal() {
+      pendingImageDataUrl = '';
+      document.getElementById('newImageFileName').textContent = 'Seleccionar foto (JPG, PNG, WebP)...';
+      document.getElementById('newImageFileInput').value = '';
+      document.getElementById('newImageUrl').value = '';
+      document.getElementById('newImageCaption').value = '';
+      document.getElementById('imageModal').classList.remove('hidden');
+    }
+    document.getElementById('addImageBtn').addEventListener('click', openImageModal);
+    document.getElementById('quickAddImageBtn').addEventListener('click', openImageModal);
+    document.getElementById('cancelImageBtn').addEventListener('click', () => document.getElementById('imageModal').classList.add('hidden'));
+    document.getElementById('newImageFileInput').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      document.getElementById('newImageFileName').textContent = file.name;
+      const reader = new FileReader();
+      reader.onload = () => { pendingImageDataUrl = reader.result; };
+      reader.readAsDataURL(file);
+    });
+    document.getElementById('saveImageBtn').addEventListener('click', () => {
+      const url = document.getElementById('newImageUrl').value.trim();
+      const caption = document.getElementById('newImageCaption').value.trim();
+      const src = pendingImageDataUrl || (/^https?:\/\//i.test(url) ? url : '');
+      if (!src) {
+        showToast('Sube una foto o pega un enlace válido de imagen.', true);
+        return;
+      }
+      state.images.push({ src, caption });
+      saveState();
+      renderImages();
+      document.getElementById('imageModal').classList.add('hidden');
+      showToast('Imagen agregada a la galería.');
+    });
+
+    // Modals: Custom Section
+    function openSectionModal() {
+      document.getElementById('newSectionTitle').value = '';
+      document.getElementById('newSectionBody').value = '';
+      document.getElementById('sectionModal').classList.remove('hidden');
+    }
+    document.getElementById('addSectionBtn').addEventListener('click', openSectionModal);
+    document.getElementById('quickAddSectionBtn').addEventListener('click', openSectionModal);
+    document.getElementById('cancelSectionBtn').addEventListener('click', () => document.getElementById('sectionModal').classList.add('hidden'));
+    document.getElementById('saveSectionBtn').addEventListener('click', () => {
+      const title = document.getElementById('newSectionTitle').value.trim();
+      const body = document.getElementById('newSectionBody').value.trim();
+      if (!title || !body) {
+        showToast('Escribe un título y el contenido del apartado.', true);
+        return;
+      }
+      state.customSections.push({ title, body });
+      saveState();
+      renderCustomSections();
+      document.getElementById('sectionModal').classList.add('hidden');
+      showToast('Nuevo apartado creado.');
+    });
+
+    // Modals: Reset
+    document.getElementById('resetBtn').addEventListener('click', () => document.getElementById('resetModal').classList.remove('hidden'));
+    document.getElementById('cancelResetBtn').addEventListener('click', () => document.getElementById('resetModal').classList.add('hidden'));
+    document.getElementById('confirmResetBtn').addEventListener('click', () => {
+      Object.keys(localBlobUrls).forEach(k => {
+        if (localBlobUrls[k]) URL.revokeObjectURL(localBlobUrls[k]);
+        localBlobUrls[k] = '';
+      });
+      state = cloneDefault();
+      try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+      document.getElementById('resetModal').classList.add('hidden');
+      applyTheme(state.theme);
+      renderProfile();
+      renderVideos();
+      renderLinks();
+      renderImages();
+      renderCustomSections();
+      showToast('Página restaurada a los valores originales.');
+    });
+
+    // Initial render
+    applyTheme(state.theme);
+    renderProfile();
+    renderVideos();
+    renderLinks();
+    renderImages();
+    renderCustomSections();
+  </script>
+</body>
+</html>
