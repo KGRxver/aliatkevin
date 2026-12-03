@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aliat — Portafolio</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      --glass-bg: rgba(255, 255, 255, 0.03);
+      --glass-border: rgba(255, 255, 255, 0.15);
+      --glass-highlight: rgba(255, 255, 255, 0.1);
+    }
+    
+    body {
+      background-color: #000000;
+      color: #ffffff;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      overflow-x: hidden;
+    }
+
+    .liquid-glass {
+      background: var(--glass-bg);
+      backdrop-filter: blur(25px);
+      -webkit-backdrop-filter: blur(25px);
+      border: 1px solid var(--glass-border);
+      box-shadow: 
+        inset 0 1px 0 0 var(--glass-highlight),
+        0 20px 50px rgba(0, 0, 0, 1),
+        0 0 20px rgba(255, 255, 255, 0.02);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .glass-input {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--glass-border);
+      color: #ffffff;
+      border-radius: 1rem;
+      padding: 0.75rem 1rem;
+      outline: none;
+      transition: all 0.3s ease;
+    }
+
+    .glass-input:focus {
+      border-color: #ffffff;
+      box-shadow: 0 0 15px rgba(255, 255, 255, 0.2);
+    }
+
+    .btn-action {
+      background: #ffffff;
+      color: #000000;
+      font-weight: 600;
+      padding: 0.75rem 1.5rem;
+      border-radius: 1rem;
+      transition: all 0.3s ease;
+    }
+
+    .btn-action:hover {
+      background: #e0e0e0;
+      box-shadow: 0 0 20px rgba(255, 255, 255, 0.4);
+    }
+
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #000000; }
+    ::-webkit-scrollbar-thumb { background: #222; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #444; }
+
+    .accordion-content {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.5s cubic-bezier(0, 1, 0, 1);
+    }
+
+    .accordion-open .accordion-content {
+      max-height: 2000px;
+      transition: max-height 1s ease-in-out;
+    }
+
+    .rotate-arrow {
+      transition: transform 0.3s;
+    }
+    .accordion-open .rotate-arrow {
+      transform: rotate(180deg);
+    }
+  </style>
+</head>
+<body class="min-h-screen p-4 md:p-8 selection:bg-white selection:text-black">
+
+  <!-- Top Action Bar for Edit/Save -->
+  <header class="max-w-4xl mx-auto mb-6 flex justify-end gap-3">
+    <button onclick="toggleEditMode()" id="editModeBtn" class="liquid-glass text-xs font-semibold px-4 py-2 rounded-xl hover:bg-white/10 transition flex items-center gap-1.5 border border-white/20">
+      <i data-lucide="edit-3" class="w-4 h-4"></i> <span id="editBtnText">Modo Edición</span>
+    </button>
+    <button onclick="saveChanges()" class="bg-white text-black text-xs font-semibold px-4 py-2 rounded-xl hover:bg-zinc-200 transition flex items-center gap-1.5">
+      <i data-lucide="save" class="w-4 h-4"></i> Guardar
+    </button>
+  </header>
+
+  <div class="max-w-4xl mx-auto space-y-8">
+    
+    <!-- Profile Section -->
+    <header class="liquid-glass rounded-3xl p-6 md:p-8 flex flex-col items-center text-center gap-6">
+      <div class="relative group">
+        <div class="w-32 h-32 rounded-full overflow-hidden border border-white/20 flex items-center justify-center bg-zinc-900 relative">
+          <img id="profileImage" src="" alt="Perfil" class="w-full h-full object-cover hidden">
+          <i id="userIcon" data-lucide="user" class="w-16 h-16 text-white/30"></i>
+        </div>
+        <label class="absolute inset-0 bg-black/60 backdrop-blur-sm rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition duration-300 cursor-pointer text-xs font-semibold text-white">
+          Cambiar Foto
+          <input type="file" id="imageLoader" accept="image/*" class="hidden">
+        </label>
+      </div>
+
+      <div class="space-y-3 max-w-2xl">
+        <h1 id="displayName" class="text-4xl font-extrabold tracking-tight">Kevin Aliat González Rodríguez</h1>
+        <p class="text-sm font-medium tracking-wide text-white/50 uppercase">Estudiante de ingeniería en UNITEC</p>
+        <p id="displayBio" class="text-sm text-white/70 leading-relaxed font-light">
+          Con conocimientos en programación (Python, JavaScript, HTML) y reparación independiente de electrónica y smartphones.
+        </p>
+        <div class="pt-2 text-sm text-white/80 flex items-center justify-center gap-2">
+          <i data-lucide="phone" class="w-4 h-4"></i>
+          <span id="displayPhone">+52 56 6652 6350</span>
+        </div>
+      </div>
+
+      <!-- Social Icons Container -->
+      <div id="socialIcons" class="flex justify-center flex-wrap gap-4 pt-2">
+        <!-- Dinamico -->
+      </div>
+    </header>
+
+    <!-- Social Media Input Section (Visible in Edit Mode) -->
+    <section id="socialSettings" class="liquid-glass rounded-3xl p-6 space-y-4 hidden animate-fadeIn">
+      <h2 class="text-sm font-semibold tracking-wider text-white/60 uppercase flex items-center gap-2">
+        <i data-lucide="link" class="w-4 h-4"></i> Gestionar Redes Sociales
+      </h2>
+      <div class="flex gap-3">
+        <input type="url" id="socialUrlInput" placeholder="Pega tu link (WhatsApp, TikTok, Facebook...)" class="glass-input flex-1 text-sm">
+        <button id="addSocialBtn" class="btn-action text-sm">Agregar</button>
+      </div>
+      <div id="socialTags" class="flex flex-wrap gap-2 pt-2">
+        <!-- Tags dinámicos -->
+      </div>
+    </section>
+
+    <!-- Extra Tools Section (Visible in Edit Mode) -->
+    <section id="extraTools" class="liquid-glass rounded-3xl p-6 space-y-4 hidden animate-fadeIn border-dashed border-white/30">
+      <h2 class="text-sm font-semibold tracking-wider text-white/60 uppercase flex items-center gap-2">
+        <i data-lucide="plus-circle" class="w-4 h-4"></i> Herramientas de Edición
+      </h2>
+      <div class="flex flex-wrap gap-3">
+        <button onclick="promptBanner()" class="text-xs border border-white/20 hover:bg-white/10 px-4 py-2 rounded-xl transition flex items-center gap-2">
+          <i data-lucide="layout" class="w-4 h-4"></i> + Nuevo Banner
+        </button>
+        <button onclick="promptCustomSection()" class="text-xs border border-white/20 hover:bg-white/10 px-4 py-2 rounded-xl transition flex items-center gap-2">
+          <i data-lucide="folder-plus" class="w-4 h-4"></i> + Nuevo Apartado
+        </button>
+      </div>
+    </section>
+
+    <!-- Section 1: Bypass iPhone (Default Open) -->
+    <section class="liquid-glass rounded-3xl overflow-hidden accordion-open" id="sectionBypass">
+      <div class="p-6 md:p-8 cursor-pointer flex items-center justify-between select-none" onclick="toggleAccordion('sectionBypass')">
+        <div class="flex items-center gap-4">
+          <div class="w-10 h-10 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center">
+            <i data-lucide="smartphone" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h2 class="text-2xl font-bold tracking-tight">Bypass iPhone</h2>
+            <p class="text-xs text-white/40">Procesos y herramientas</p>
+          </div>
+        </div>
+        <div class="p-2 rounded-full border border-white/10 rotate-arrow">
+          <i data-lucide="chevron-down" class="w-5 h-5"></i>
+        </div>
+      </div>
+
+      <div class="accordion-content px-6 md:px-8 pb-8">
+        <div class="pt-4 border-t border-white/10 space-y-4">
+          <div class="flex justify-between items-center">
+            <span class="text-xs text-white/40 uppercase font-semibold tracking-wider">Videos Disponibles</span>
+            <button onclick="addVideoSlot('bypass', event)" class="text-xs border border-white/20 hover:border-white px-3 py-1.5 rounded-xl transition flex items-center gap-1.5">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i> Agregar espacio
+            </button>
+          </div>
+          <div id="bypassGrid" class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <!-- 3 Initial slots -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Aventuras (Default Closed) -->
+    <section class="liquid-glass rounded-3xl overflow-hidden" id="sectionTravel">
+      <div class="p-6 md:p-8 cursor-pointer flex items-center justify-between select-none" onclick="toggleAccordion('sectionTravel')">
+        <div class="flex items-center gap-4">
+          <div class="w-10 h-10 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center">
+            <i data-lucide="compass" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h2 class="text-2xl font-bold tracking-tight">Aventuras</h2>
+            <p class="text-xs text-white/40">Momentos y viajes personales</p>
+          </div>
+        </div>
+        <div class="p-2 rounded-full border border-white/10 rotate-arrow">
+          <i data-lucide="chevron-down" class="w-5 h-5"></i>
+        </div>
+      </div>
+
+      <div class="accordion-content px-6 md:px-8 pb-8">
+        <div class="pt-4 border-t border-white/10 space-y-4">
+          <div class="flex justify-between items-center">
+            <span class="text-xs text-white/40 uppercase font-semibold tracking-wider">Videos Disponibles</span>
+            <button onclick="addVideoSlot('travel', event)" class="text-xs border border-white/20 hover:border-white px-3 py-1.5 rounded-xl transition flex items-center gap-1.5">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i> Agregar espacio
+            </button>
+          </div>
+          <div id="travelGrid" class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <!-- 1 Initial slot -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Dynamic Banners and Custom Sections Container -->
+    <div id="dynamicContainer" class="space-y-8"></div>
+
+  </div>
+
+  <script>
+    const state = {
+      profileImage: '',
+      displayName: 'Kevin Aliat González Rodríguez',
+      displayBio: 'Con conocimientos en programación (Python, JavaScript, HTML) y reparación independiente de electrónica y smartphones.',
+      displayPhone: '+52 56 6652 6350',
+      socialLinks: new Set(),
+      bypassVideos: [
+        { url: null, description: '', showDescInput: false },
+        { url: null, description: '', showDescInput: false },
+        { url: null, description: '', showDescInput: false }
+      ],
+      travelVideos: [
+        { url: null, description: '', showDescInput: false }
+      ],
+      dynamicElements: [] // Holds banners and custom sections
+    };
+
+    let isEditMode = false;
+
+    function toggleEditMode() {
+      isEditMode = !isEditMode;
+      const socialSettings = document.getElementById('socialSettings');
+      const extraTools = document.getElementById('extraTools');
+      const editBtnText = document.getElementById('editBtnText');
+      const deleteButtons = document.querySelectorAll('.delete-btn');
+      const descToggles = document.querySelectorAll('.desc-toggle-btn');
+      
+      if(isEditMode) {
+        socialSettings.classList.remove('hidden');
+        extraTools.classList.remove('hidden');
+        editBtnText.textContent = 'Salir Edición';
+        deleteButtons.forEach(btn => btn.classList.remove('hidden'));
+        descToggles.forEach(btn => btn.classList.remove('hidden'));
+      } else {
+        socialSettings.classList.add('hidden');
+        extraTools.classList.add('hidden');
+        editBtnText.textContent = 'Modo Edición';
+        deleteButtons.forEach(btn => btn.classList.add('hidden'));
+        descToggles.forEach(btn => btn.classList.add('hidden'));
+      }
+    }
+
+    function saveChanges() {
+      alert("¡Cambios guardados localmente!");
+    }
+
+    function toggleAccordion(sectionId) {
+      const section = document.getElementById(sectionId);
+      section.classList.toggle('accordion-open');
+    }
+
+    function getPlatformIcon(url) {
+      const cleanUrl = url.toLowerCase();
+      if (cleanUrl.includes('whatsapp.com') || cleanUrl.includes('wa.me')) return 'message-circle';
+      if (cleanUrl.includes('tiktok.com')) return 'tiktok';
+      if (cleanUrl.includes('facebook.com') || cleanUrl.includes('fb.me')) return 'facebook';
+      if (cleanUrl.includes('ngl.link')) return 'mail';
+      if (cleanUrl.includes('instagram.com')) return 'instagram';
+      if (cleanUrl.includes('youtube.com') || cleanUrl.includes('youtu.be')) return 'youtube';
+      return 'globe';
+    }
+
+    function renderSocials() {
+      const container = document.getElementById('socialIcons');
+      const tagContainer = document.getElementById('socialTags');
+      container.innerHTML = '';
+      tagContainer.innerHTML = '';
+
+      state.socialLinks.forEach((url, index) => {
+        const iconName = getPlatformIcon(url);
+        
+        const anchor = document.createElement('a');
+        anchor.href = url.startsWith('http') ? url : 'https://' + url;
+        anchor.target = '_blank';
+        anchor.className = 'w-10 h-10 rounded-full liquid-glass flex items-center justify-center hover:scale-110 transition duration-300';
+        anchor.innerHTML = `<i data-lucide="${iconName}" class="w-5 h-5"></i>`;
+        container.appendChild(anchor);
+
+        const tag = document.createElement('div');
+        tag.className = 'liquid-glass px-3 py-1.5 rounded-xl text-xs flex items-center gap-2 animate-fadeIn border border-white/10';
+        tag.innerHTML = `
+          <span class="max-w-[140px] truncate opacity-80">${url}</span>
+          <button onclick="removeSocial(${index})" class="hover:text-white transition"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+        `;
+        tagContainer.appendChild(tag);
+      });
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    window.removeSocial = (index) => {
+      const arr = Array.from(state.socialLinks);
+      arr.splice(index, 1);
+      state.socialLinks = new Set(arr);
+      renderSocials();
+    };
+
+    document.getElementById('addSocialBtn').addEventListener('click', () => {
+      const input = document.getElementById('socialUrlInput');
+      if (input.value.trim()) {
+        state.socialLinks.add(input.value.trim());
+        input.value = '';
+        renderSocials();
+      }
+    });
+
+    document.getElementById('imageLoader').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = (event) => {
+          state.profileImage = event.target.result;
+          const img = document.getElementById('profileImage');
+          img.src = state.profileImage;
+          img.classList.remove('hidden');
+          document.getElementById('userIcon').classList.add('hidden');
+        };
+        reader.readAsDataURL(file);
+      }
+    });
+
+    function createVideoSlot(videoObj, sectionKey, index) {
+      const card = document.createElement('div');
+      card.className = 'flex flex-col gap-2 group';
+      
+      const deleteClass = isEditMode ? '' : 'hidden';
+      const descToggleClass = isEditMode || videoObj.description ? '' : 'hidden';
+
+      let mediaHtml = '';
+      if (videoObj.url) {
+        mediaHtml = `
+          <div class="liquid-glass rounded-3xl p-2 aspect-video relative overflow-hidden border border-white/10 group-hover:border-white/30 transition-all duration-300 flex items-center justify-center">
+            <video src="${videoObj.url}" controls class="w-full h-full rounded-2xl object-cover"></video>
+            <button onclick="removeVideo('${sectionKey}', ${index})" class="delete-btn ${deleteClass} absolute top-4 right-4 bg-black/80 backdrop-blur-md p-1.5 rounded-full transition text-white border border-white/20 hover:bg-red-600 z-10">
+              <i data-lucide="trash-2" class="w-4 h-4"></i>
+            </button>
+          </div>
+        `;
+      } else {
+        mediaHtml = `
+          <div class="liquid-glass rounded-3xl p-3 aspect-video flex flex-col items-center justify-center relative overflow-hidden border border-dashed border-white/20 hover:border-white/60 hover:bg-white/5 transition">
+            <i data-lucide="upload" class="w-6 h-6 opacity-40 mb-2"></i>
+            <span class="text-xs opacity-50 font-medium">Subir Video</span>
+            <input type="file" accept="video/*" class="absolute inset-0 opacity-0 cursor-pointer" onchange="handleVideoUpload('${sectionKey}', ${index}, event)">
+          </div>
+        `;
+      }
+
+      let descHtml = '';
+      if (videoObj.showDescInput && !videoObj.description) {
+        descHtml = `
+          <div class="flex gap-2 mt-1 animate-fadeIn">
+            <input type="text" placeholder="Escribe la descripción..." class="glass-input text-xs flex-1" id="input_desc_${sectionKey}_${index}">
+            <button onclick="saveDescription('${sectionKey}', ${index})" class="text-xs bg-white text-black px-3 py-1.5 rounded-xl font-semibold">Guardar</button>
+          </div>
+        `;
+      } else if (videoObj.description) {
+        descHtml = `
+          <div class="text-sm px-2 text-white/80 font-light leading-relaxed animate-fadeIn">
+            <p>${videoObj.description}</p>
+          </div>
+        `;
+      }
+
+      const hasVideo = videoObj.url !== null;
+
+      card.innerHTML = `
+        ${mediaHtml}
+        <div class="flex justify-between items-center px-1">
+          <button onclick="toggleDescInput('${sectionKey}', ${index})" class="desc-toggle-btn ${hasVideo ? descToggleClass : 'hidden'} text-xs text-white/40 hover:text-white transition flex items-center gap-1 py-1">
+            <i data-lucide="align-left" class="w-3.5 h-3.5"></i> ${videoObj.description ? 'Editar Descripción' : '+ Agregar descripción'}
+          </button>
+        </div>
+        ${descHtml}
+      `;
+      return card;
+    }
+
+    window.handleVideoUpload = (sectionKey, index, event) => {
+      const file = event.target.files[0];
+      if (file) {
+        const url = URL.createObjectURL(file);
+        getVideoList(sectionKey)[index].url = url;
+        renderVideos();
+      }
+    };
+
+    window.removeVideo = (sectionKey, index) => {
+      getVideoList(sectionKey).splice(index, 1);
+      renderVideos();
+    };
+
+    window.addVideoSlot = (sectionKey, event) => {
+      event.stopPropagation();
+      getVideoList(sectionKey).push({ url: null, description: '', showDescInput: false });
+      renderVideos();
+    };
+
+    window.toggleDescInput = (sectionKey, index) => {
+      const item = getVideoList(sectionKey)[index];
+      item.showDescInput = !item.showDescInput;
+      renderVideos();
+    };
+
+    window.saveDescription = (sectionKey, index) => {
+      const input = document.getElementById(`input_desc_${sectionKey}_${index}`);
+      if (input && input.value.trim()) {
+        const item = getVideoList(sectionKey)[index];
+        item.description = input.value.trim();
+        item.showDescInput = false;
+        renderVideos();
+      }
+    };
+
+    function getVideoList(key) {
+      if (key === 'bypass') return state.bypassVideos;
+      if (key === 'travel') return state.travelVideos;
+      const found = state.dynamicElements.find(e => e.id === key);
+      return found ? found.videos : [];
+    }
+
+    function promptBanner() {
+      const title = prompt("Título del Banner:");
+      const fontSize = prompt("Tamaño de texto (base/lg/xl):", "lg");
+      if (title) {
+        const newBanner = {
+          id: 'el_' + Date.now(),
+          type: 'banner',
+          title: title,
+          fontSize: fontSize || 'lg',
+          imageUrl: null
+        };
+        state.dynamicElements.push(newBanner);
+        renderDynamicElements();
+      }
+    }
+
+    function promptCustomSection() {
+      const title = prompt("Nombre del nuevo apartado:");
+      if (title) {
+        const newSec = {
+          id: 'el_' + Date.now(),
+          type: 'section',
+          title: title,
+          videos: [{ url: null, description: '', showDescInput: false }]
+        };
+        state.dynamicElements.push(newSec);
+        renderDynamicElements();
+      }
+    }
+
+    function handleBannerImage(id, event) {
+      const file = event.target.files[0];
+      if (file) {
+        const url = URL.createObjectURL(file);
+        const el = state.dynamicElements.find(e => e.id === id);
+        if (el) el.imageUrl = url;
+        renderDynamicElements();
+      }
+    }
+
+    window.removeDynamicElement = (id) => {
+      state.dynamicElements = state.dynamicElements.filter(e => e.id !== id);
+      renderDynamicElements();
+    };
+
+    function renderVideos() {
+      const bypassGrid = document.getElementById('bypassGrid');
+      bypassGrid.innerHTML = '';
+      state.bypassVideos.forEach((v, idx) => bypassGrid.appendChild(createVideoSlot(v, 'bypass', idx)));
+
+      const travelGrid = document.getElementById('travelGrid');
+      travelGrid.innerHTML = '';
+      state.travelVideos.forEach((v, idx) => travelGrid.appendChild(createVideoSlot(v, 'travel', idx)));
+
+      state.dynamicElements.filter(e => e.type === 'section').forEach(sec => {
+        const grid = document.getElementById(`grid_${sec.id}`);
+        if (grid) {
+          grid.innerHTML = '';
+          sec.videos.forEach((v, idx) => grid.appendChild(createVideoSlot(v, sec.id, idx)));
+        }
+      });
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderDynamicElements() {
+      const container = document.getElementById('dynamicContainer');
+      container.innerHTML = '';
+
+      state.dynamicElements.forEach(el => {
+        const elWrapper = document.createElement('div');
+        elWrapper.className = 'relative group';
+        
+        if (el.type === 'banner') {
+          elWrapper.innerHTML = `
+            <button onclick="removeDynamicElement('${el.id}')" class="delete-btn ${isEditMode ? '' : 'hidden'} absolute top-4 right-4 z-20 bg-black/80 p-2 rounded-full border border-white/20 hover:bg-red-600 transition">
+              <i data-lucide="trash-2" class="w-4 h-4"></i>
+            </button>
+            <div class="liquid-glass rounded-3xl p-8 text-center relative overflow-hidden flex flex-col items-center justify-center min-h-[200px]">
+              ${el.imageUrl ? `<img src="${el.imageUrl}" class="absolute inset-0 w-full h-full object-cover opacity-30">` : ''}
+              <h2 class="text-${el.fontSize} font-extrabold tracking-tight relative z-10">${el.title}</h2>
+              <label class="${isEditMode ? '' : 'hidden'} mt-4 cursor-pointer text-xs border border-white/20 px-3 py-1.5 rounded-xl relative z-10 hover:bg-white/10 transition">
+                Cambiar Imagen de Fondo
+                <input type="file" accept="image/*" class="hidden" onchange="handleBannerImage('${el.id}', event)">
+              </label>
+            </div>
+          `;
+        } else if (el.type === 'section') {
+          elWrapper.innerHTML = `
+            <section class="liquid-glass rounded-3xl overflow-hidden accordion-open" id="${el.id}">
+              <div class="p-6 md:p-8 cursor-pointer flex items-center justify-between select-none" onclick="toggleAccordion('${el.id}')">
+                <div class="flex items-center gap-4">
+                  <div class="w-10 h-10 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center">
+                    <i data-lucide="folder" class="w-5 h-5"></i>
+                  </div>
+                  <div>
+                    <h2 class="text-2xl font-bold tracking-tight">${el.title}</h2>
+                  </div>
+                </div>
+                <div class="flex items-center gap-3">
+                  <button onclick="removeDynamicElement('${el.id}')" class="delete-btn ${isEditMode ? '' : 'hidden'} p-2 rounded-full border border-white/20 hover:bg-red-600 transition">
+                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                  </button>
+                  <div class="p-2 rounded-full border border-white/10 rotate-arrow">
+                    <i data-lucide="chevron-down" class="w-5 h-5"></i>
+                  </div>
+                </div>
+              </div>
+
+              <div class="accordion-content px-6 md:px-8 pb-8">
+                <div class="pt-4 border-t border-white/10 space-y-4">
+                  <div class="flex justify-between items-center">
+                    <span class="text-xs text-white/40 uppercase font-semibold tracking-wider">Videos</span>
+                    <button onclick="addVideoSlot('${el.id}', event)" class="text-xs border border-white/20 hover:border-white px-3 py-1.5 rounded-xl transition flex items-center gap-1.5">
+                      <i data-lucide="plus" class="w-3.5 h-3.5"></i> Agregar espacio
+                    </button>
+                  </div>
+                  <div id="grid_${el.id}" class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <!-- Dynamic slots -->
+                  </div>
+                </div>
+              </div>
+            </section>
+          `;
+        }
+        container.appendChild(elWrapper);
+      });
+
+      renderVideos();
+    }
+
+    renderSocials();
+    renderVideos();
+  </script>
+</body>
+</html>
